@@ -1,0 +1,44 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # The application this serves runs on Windows and Linux hosts, so the answers are checked on both.
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: gofmt check
+        shell: bash
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "not formatted:"
+            echo "$unformatted"
+            gofmt -d .
+            exit 1
+          fi
+      - name: vet
+        run: go vet ./...
+      - name: test
+        # -race needs cgo, so it runs where a C toolchain exists. The generators are built too,
+        # because a broken generator is how a stale table would reach a later release.
+        run: go test ${{ matrix.os == 'ubuntu-latest' && '-race' || '' }} ./...
+      - name: build the generators
+        run: |
+          go build -o dist/goscan ./pyprintable/goscan
+          go build -o dist/compare ./pyprintable/compare

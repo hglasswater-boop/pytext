@@ -1,0 +1,55 @@
+interpreter|3.11.9|14.0.0|
+int|12|ok|12
+int|  12\u0009\u000a|ok|12
+int|+5|ok|5
+int|-0|ok|0
+int|\u00a01|ok|1
+int|\u00851|ok|1
+int|\u200b1|ValueError|ValueError("invalid literal for int() with base 10: '\\u200b1'")
+int|\ufeff1|ValueError|ValueError("invalid literal for int() with base 10: '\\ufeff1'")
+int|\u001c1|ValueError|ValueError("invalid literal for int() with base 10: '\\x1c1'")
+int|1_0|ok|10
+int|_1|ValueError|ValueError("invalid literal for int() with base 10: '_1'")
+int|1_|ValueError|ValueError("invalid literal for int() with base 10: '1_'")
+int|0000012|ok|12
+int|\u0661\u0662|ok|12
+int|\uff11\uff12|ok|12
+int|\u0967\u0968|ok|12
+int|2\u00b2|ValueError|ValueError("invalid literal for int() with base 10: '2\xb2'")
+int|\U0001d7ce1|ok|1
+int||ValueError|ValueError("invalid literal for int() with base 10: ''")
+int| |ValueError|ValueError("invalid literal for int() with base 10: ' '")
+int|1.0|ValueError|ValueError("invalid literal for int() with base 10: '1.0'")
+int|0x10|ValueError|ValueError("invalid literal for int() with base 10: '0x10'")
+int|\u0661\u0967|ok|11
+isdigit|\u00a01|ok|False
+strip|\u00a01|ok|'1'
+isdigit|\u001c1|ok|False
+strip|\u001c1|ok|'1'
+isdigit|\u00b2|ok|True
+strip|\u00b2|ok|'\xb2'
+isdigit|\u0661\u0967|ok|True
+strip|\u0661\u0967|ok|'\u0661\u0967'
+isdigit|1_0|ok|False
+strip|1_0|ok|'1_0'
+b64decode|aGVsbG8=|ok|b'hello'
+b64decode|aGVsbG8|Error|Error('Incorrect padding')
+b64decode|a|Error|Error('Invalid base64-encoded string: number of data characters (1) cannot be 1 more than a multiple of 4')
+b64decode|=|ok|b''
+b64decode|a=|Error|Error('Invalid base64-encoded string: number of data characters (1) cannot be 1 more than a multiple of 4')
+b64decode|ab=|Error|Error('Incorrect padding')
+b64decode|abc=|ok|b'i\xb7'
+b64decode|abcd=e|Error|Error('Invalid base64-encoded string: number of data characters (5) cannot be 1 more than a multiple of 4')
+b64decode|a b c d=|ok|b'i\xb7\x1d'
+b64decode|////|ok|b'\xff\xff\xff'
+b64decode|\u00e9|ValueError|ValueError('string argument should contain only ASCII characters')
+b64decode|a\u00e9|ValueError|ValueError('string argument should contain only ASCII characters')
+utf8replace_bytes|ff|ok|'efbfbd'
+utf8replace_bytes|e381|ok|'efbfbd'
+utf8replace_bytes|61ff62|ok|'61efbfbd62'
+utf8replace_bytes|eda080|ok|'efbfbdefbfbdefbfbd'
+utf8replace_bytes|c080|ok|'efbfbdefbfbd'
+utf8replace_bytes|e08080|ok|'efbfbdefbfbdefbfbd'
+utf8replace_bytes|f0808080|ok|'efbfbdefbfbdefbfbdefbfbd'
+utf8replace_bytes|f4908080|ok|'efbfbdefbfbdefbfbdefbfbd'
+printable_digest|144516||8a3c3a3d69c6e08239dab306dcf53a58ec670792bac351388902bb0a4c818343
