@@ -75,6 +75,10 @@ func TestPrintableAnswersWhatTheApplicationsInterpreterAnswers(t *testing.T) {
 // close to restating the implementation, so read it as a guard against a rewrite that drops the guard;
 // the measured rows above are what pins the content.
 func TestPrintableOnlyChangesWhatTheTableLists(t *testing.T) {
+	// Both halves of this compare against what THIS toolchain's tables say, so they are only a check
+	// while the build carries the data the spans were computed from (see version_pairing_test.go).
+	requiresMatchingUnicodeData(t)
+
 	for code := 0; code <= 0x10ffff; code++ {
 		want := unicode.IsPrint(rune(code)) && !occupies(unassignedInUnicode14, code)
 

@@ -1,14 +1,14 @@
 # pyprintable: which characters may appear literal in a repr()
 
-This directory answers one question and keeps the answer as data: **does this Go tree call printable any
-character that the application's interpreter does not?** If it does, `repr()` of a text holding such a
-character is spelled differently on the two sides, and that difference is visible in the body of a real
+This directory answers one question and keeps the answer as data: **does this Go toolchain call printable
+any character that the application's interpreter does not?** If it does, `repr()` of a text holding such
+a character is spelled differently on the two sides, and that difference is visible in the body of a real
 response - `str()` of a decoded value reaches the operation id of a pending journal (web.py :837), so
 this is not a comment about taste.
 
-The generated answer lives in `printable_after_ucd14.go`, and `pytext.Printable` is the
-predicate the three `repr()` implementations in this tree ask (`catalog.Repr`, `preview`'s,
-`webhttp`'s) instead of `unicode.IsPrint`.
+The generated answer lives in `../printable_after_ucd14.go`, and `pytext.Printable` is the predicate the
+application's three `repr()` implementations ask (`internal/catalog`, `internal/preview`,
+`internal/webhttp` in github_backup-go) instead of `unicode.IsPrint`.
 
 ## What was measured, and on what
 
@@ -70,12 +70,12 @@ table.
 After a Go upgrade, or to compare against another interpreter:
 
 ```powershell
-Set-Location D:\project_github_backup\github_backup-go
+Set-Location D:\project_pytext
 $tmp = "C:\Users\nisin\AppData\Local\Temp\opencode"
 
-Set-Location tools\pyprintable\goscan
+Set-Location pyprintable\goscan
 go run . version                                    # say which tables this is
-go run . bitmap > "$tmp\gb-go-printable.hex.txt"
+go run . bitmap > "$tmp\gb-go-printable.hex.txt"    # stdout only: the summary line belongs to stderr
 
 Set-Location ..
 Get-Content -Raw .\pyscan\scan_printability.py | ssh javrename `
@@ -83,16 +83,27 @@ Get-Content -Raw .\pyscan\scan_printability.py | ssh javrename `
 
 Set-Location .\compare
 go run . "$tmp\gb-go-printable.hex.txt" "$tmp\gb-py311-printable.hex.txt" `
-  ..\..\..\internal\pytext\printable_after_ucd14.go "$tmp\gb-printable-newer-only.txt"
+  ..\..\printable_after_ucd14.go "$tmp\gb-printable-newer-only.txt"
 ```
 
 `compare` prints the two totals it read out of the files, both directions' counts, and what it wrote; it
-exits non-zero when the reference-only direction is not empty. Then run the package tests, in particular
-`go test ./internal/pytext ./github_backup-go/internal/catalog`: those ask that the spans are sorted and do not overlap,
-that the table's own count matches its spans, and that a few characters from each side of the boundary
-spell as the reference spells them.
+exits non-zero when the reference-only direction is not empty. It also writes the versions it used into
+the generated file - `generatedAgainstUnicodeVersion` and `generatedWithGoVersion`, from its own build -
+and the package test that asks what THIS toolchain calls printable refuses to run against a table made
+from other data (it names the fix rather than printing a thousand rows). Then run this package's tests:
+`go test ./...`. They ask that the spans are sorted and do not overlap, that the table's own count
+matches its spans, that a few characters from each side of the boundary spell as the reference spells
+them, and that the whole range still answers 144,516 printable code points. The application's own tests
+(`internal/catalog`, `internal/preview`, `internal/webhttp` in github_backup-go) are what notice a change
+in how a character is spelled inside a response body.
 
 Keep the generated file's header honest: it names the version Go had and the interpreter compared
 against, both taken from the run - if you regenerate with another toolchain or another interpreter, the
 header and this README should be updated with the numbers that run printed, not left describing the one
 below.
+
+This was run again on 2026-12-17, from this directory rather than the application's `tools/`, against
+the same interpreter: go1.27.4 with `unicode.Version = 17.0.0` answered 159,613, CPython 3.11.9 with
+unidata 14.0.0 answered 144,516, newer-only was 15,097 code points in 110 ranges and reference-only was
+empty. The file it wrote matched the shipped one apart from the two version constants added in the same
+change, so the moved generators work and the table is reproducible from this repository alone.

@@ -129,3 +129,12 @@ var unassignedInUnicode14 = []codePointRun{
 // unassignedHereCount is what this table covers, written so a test can ask the number the run
 // printed rather than recounting spans.
 const unassignedHereCount = 15097
+
+// generatedAgainstUnicodeVersion and generatedWithGoVersion are the data and the toolchain
+// this subtraction was computed with. A test refuses to trust these spans when the build it is
+// running in names anything else: re-run the commands in pyprintable/README.md and let the
+// generator rewrite this file, or build with the toolchain named here.
+const (
+	generatedAgainstUnicodeVersion = "17.0.0"
+	generatedWithGoVersion         = "go1.27.4"
+)

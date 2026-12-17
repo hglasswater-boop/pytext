@@ -51,6 +51,22 @@ up in a pending journal. `pyprintable/` holds the two scanners, the comparison t
 scanners and name both versions**. The comparison refuses to write when the older side knows something
 the newer one does not, because a subtraction cannot express that direction.
 
+The generated file also carries what it was made from:
+
+```go
+const (
+	generatedAgainstUnicodeVersion = "17.0.0"
+	generatedWithGoVersion         = "go1.27.4"
+)
+```
+
+`version_pairing_test.go` refuses to run the checks that ask what THIS toolchain calls printable while
+the build carries other data, and names the fix instead - regenerate, or build with the toolchain above.
+That is why `go.mod` names a toolchain rather than a minimum: the answer here is a subtraction against
+one release of the Unicode tables. Re-running the generators on go1.27.4 reproduced the shipped table
+exactly (159,613 vs 144,516, newer-only 15,097 in 110 ranges, reference-only empty), so the moved
+tooling is verified end to end and not only copied.
+
 ## Running it
 
 ```sh

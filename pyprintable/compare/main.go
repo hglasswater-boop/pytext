@@ -14,7 +14,9 @@ import (
 	"encoding/hex"
 	"fmt"
 	"os"
+	"runtime"
 	"strings"
+	"unicode"
 )
 
 const max = 0x110000
@@ -153,8 +155,9 @@ func countTrue(bits []byte) int {
 	return count
 }
 
-// writeTable writes the Go source internal/pytext holds. The runs come out of difference in ascending
-// order already; pytext's own test asks that they are sorted and do not overlap before it trusts them.
+// writeTable writes the Go source this package reads for its printability answer. The runs come out of
+// difference in ascending order already; pytext's own test asks that they are sorted and do not overlap
+// before it trusts them.
 func writeTable(path string, runs []codeRun, total int) error {
 	file, err := os.Create(path)
 	if err != nil {
@@ -177,6 +180,22 @@ func writeTable(path string, runs []codeRun, total int) error {
 
 	if _, err := fmt.Fprintf(out, "}\n\n// unassignedHereCount is what this table covers, written so a test can ask the number the run\n"+
 		"// printed rather than recounting spans.\nconst unassignedHereCount = %d\n", total); err != nil {
+		return err
+	}
+
+	// The two versions are written from the run that made the file, not remembered from an earlier one.
+	// They exist because a subtraction is only valid against the data it was computed from: a later
+	// toolchain may call a code point printable that this one did not, and then repr() would write a
+	// character the reference escapes while every test here still looked self-consistent. The package
+	// tests refuse to answer until the table and the build name the same Unicode release, which is the
+	// pairing pyprintable/README.md asks for turned into something a machine enforces.
+	if _, err := fmt.Fprintf(out, "\n// generatedAgainstUnicodeVersion and generatedWithGoVersion are the data and the toolchain\n"+
+		"// this subtraction was computed with. A test refuses to trust these spans when the build it is\n"+
+		"// running in names anything else: re-run the commands in pyprintable/README.md and let the\n"+
+		"// generator rewrite this file, or build with the toolchain named here.\n"+
+		"const (\n\t%-*s = %q\n\t%-*s = %q\n)\n",
+		len("generatedAgainstUnicodeVersion"), "generatedAgainstUnicodeVersion", unicode.Version,
+		len("generatedAgainstUnicodeVersion"), "generatedWithGoVersion", runtime.Version()); err != nil {
 		return err
 	}
 
